@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#1D9E75"/>
+<title>Operacional — Checklist</title>
+<style>
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;
+  --bg:#f4f4f2;--surface:#fff;--border:rgba(0,0,0,0.10);
+  --text:#1a1a18;--muted:#6b6b68;--faint:#a0a09c;
+  --r:12px;--rs:8px;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --red:#E24B4A;--red-light:#FCEBEB;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1a1a18;--surface:#262624;--border:rgba(255,255,255,0.10);
+    --text:#f0efea;--muted:#a0a09c;--faint:#5a5a58;
+    --green-light:#04342C;--amber-light:#412402;}
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.screen{display:none;max-width:480px;margin:0 auto;min-height:100vh;flex-direction:column;padding-bottom:80px;}
+.screen.active{display:flex;}
+.hdr{background:var(--surface);border-bottom:.5px solid var(--border);padding:14px 16px;position:sticky;top:0;z-index:20;}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;}
+.hdr h1{font-size:17px;font-weight:600;letter-spacing:-.3px;}
+.hdr-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+.back-btn{background:transparent;border:none;color:var(--green);font-size:15px;cursor:pointer;padding:4px 0;}
+.home-greeting{padding:20px 16px 8px;font-size:13px;color:var(--muted);}
+.rest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px;}
+.rest-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:18px 16px;cursor:pointer;transition:background .1s;}
+.rest-card:active{background:var(--bg);}
+.rest-accent{height:3px;border-radius:2px;margin-bottom:12px;}
+.rest-name{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.rest-meta{font-size:12px;color:var(--muted);}
+.rest-add{background:transparent;border:.5px dashed var(--border);border-radius:var(--r);padding:18px 16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:14px;font-family:inherit;transition:background .1s;}
+.rest-add:active{background:var(--surface);}
+.sector-list{padding:12px 16px;display:flex;flex-direction:column;gap:8px;}
+.sector-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .1s;}
+.sector-card:active{background:var(--bg);}
+.sector-name{font-size:15px;font-weight:500;}
+.sector-meta{font-size:12px;color:var(--muted);margin-top:3px;}
+.sector-arrow{color:var(--faint);font-size:18px;}
+.sector-del{background:transparent;border:none;color:var(--faint);font-size:22px;cursor:pointer;padding:4px 8px;display:none;line-height:1;}
+.admin-mode .sector-del{display:block;}
+.add-sector-btn{margin:0 16px;padding:13px;border-radius:var(--r);border:.5px dashed var(--border);background:transparent;color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit;display:none;width:calc(100% - 32px);}
+.admin-mode .add-sector-btn{display:block;}
+.day-tabs{display:flex;gap:6px;padding:12px 16px;overflow-x:auto;background:var(--surface);border-bottom:.5px solid var(--border);scrollbar-width:none;}
+.day-tabs::-webkit-scrollbar{display:none;}
+.day-tab{flex-shrink:0;display:flex;flex-direction:column;align-items:center;padding:8px 14px;border-radius:var(--rs);border:.5px solid var(--border);background:var(--bg);cursor:pointer;}
+.day-tab .dn{font-size:13px;font-weight:500;color:var(--muted);}
+.day-tab .dc{font-size:11px;color:var(--faint);margin-top:2px;}
+.day-tab.active{background:var(--green);border-color:var(--green);}
+.day-tab.active .dn{color:#fff;}
+.day-tab.active .dc{color:rgba(255,255,255,.75);}
+.prog-wrap{padding:12px 16px 4px;}
+.prog-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s;}
+.prog-lbl{font-size:12px;color:var(--faint);margin-top:6px;}
+.alldone{background:var(--green-light);border-radius:var(--r);margin:12px 16px 0;padding:14px 16px;align-items:center;gap:10px;display:none;}
+.alldone.visible{display:flex;}
+.alldone-text{font-size:14px;color:var(--green-dark);font-weight:500;}
+.task-section{padding:12px 16px 0;flex:1;}
+.task-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.task-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:.5px solid var(--border);user-select:none;}
+.task-item:last-of-type{border-bottom:none;}
+.task-item.clickable{cursor:pointer;}
+.task-item.clickable:active{background:var(--bg);}
+.task-item.done .task-label{color:var(--faint);text-decoration:line-through;}
+.check-circle{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.task-item.done .check-circle{background:var(--green);border-color:var(--green);}
+.chk{opacity:0;transition:opacity .15s;}
+.task-item.done .chk{opacity:1;}
+.task-label{font-size:15px;flex:1;line-height:1.4;color:var(--text);}
+.del-task{width:28px;height:28px;border-radius:50%;border:none;background:transparent;color:var(--faint);cursor:pointer;font-size:20px;display:none;align-items:center;justify-content:center;flex-shrink:0;line-height:1;}
+.admin-mode .del-task{display:flex;}
+.add-row{display:none;align-items:center;gap:10px;padding:10px 14px;border-top:.5px dashed var(--border);}
+.admin-mode .add-row{display:flex;}
+.add-inp{flex:1;border:none;background:transparent;font-size:15px;color:var(--text);outline:none;font-family:inherit;}
+.add-inp::placeholder{color:var(--faint);}
+.add-btn{width:30px;height:30px;border-radius:50%;background:var(--green);border:none;color:#fff;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;}
+.empty{text-align:center;padding:40px 16px;color:var(--faint);font-size:14px;}
+.action-btn{display:none;align-items:center;justify-content:center;gap:8px;margin:14px 16px 0;padding:13px;border-radius:var(--r);border:.5px dashed var(--border);background:transparent;color:var(--muted);font-size:14px;cursor:pointer;width:calc(100% - 32px);font-family:inherit;}
+.admin-mode .action-btn{display:flex;}
+.role-badge{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;}
+.role-badge.chef{background:var(--amber-light);color:var(--amber);}
+.role-badge.equipe{background:var(--green-light);color:var(--green-dark);}
+.admin-btn{background:transparent;border:.5px solid var(--border);border-radius:var(--rs);padding:6px 11px;font-size:13px;color:var(--muted);cursor:pointer;}
+.admin-btn.on{background:var(--amber-light);border-color:var(--amber);color:var(--amber);font-weight:500;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:24px;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:var(--r);padding:24px;width:100%;max-width:360px;}
+.modal h2{font-size:17px;font-weight:600;margin-bottom:6px;}
+.modal p{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.5;}
+.modal input{width:100%;border:.5px solid var(--border);border-radius:var(--rs);padding:12px 14px;font-size:16px;background:var(--bg);color:var(--text);font-family:inherit;outline:none;margin-bottom:8px;}
+.modal input:focus{border-color:var(--green);}
+.modal-err{font-size:13px;color:var(--red);margin-bottom:12px;min-height:18px;}
+.modal-btns{display:flex;gap:8px;}
+.m-cancel{flex:1;padding:12px;border-radius:var(--rs);border:.5px solid var(--border);background:transparent;color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit;}
+.m-ok{flex:2;padding:12px;border-radius:var(--rs);border:none;background:var(--green);color:#fff;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;}
+.m-danger{flex:2;padding:12px;border-radius:var(--rs);border:none;background:var(--red);color:#fff;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(12px);background:#2C2C2A;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;z-index:100;white-space:nowrap;transition:opacity .25s,transform .25s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="screen active" id="scr-home">
+  <div class="hdr">
+    <div class="hdr-row"><div><h1>Operacional</h1><div class="hdr-sub" id="home-date"></div></div></div>
+  </div>
+  <div class="home-greeting">Selecione o estabelecimento</div>
+  <div class="rest-grid" id="rest-grid"></div>
+</div>
+
+<div class="screen" id="scr-rest">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back-btn" id="back-home">‹ Início</button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="role-badge equipe" id="rest-badge">Equipe</span>
+        <button class="admin-btn" id="rest-admin-btn">Chef</button>
+      </div>
+    </div>
+    <div style="margin-top:8px;"><h1 id="rest-title"></h1><div class="hdr-sub" id="rest-sub"></div></div>
+  </div>
+  <div class="sector-list" id="sector-list"></div>
+  <button class="add-sector-btn" id="add-sector-btn">+ Adicionar setor</button>
+</div>
+
+<div class="screen" id="scr-check">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back-btn" id="back-rest">‹ <span id="back-rest-lbl"></span></button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="role-badge equipe" id="check-badge">Equipe</span>
+        <button class="admin-btn" id="check-admin-btn">Chef</button>
+      </div>
+    </div>
+    <div style="margin-top:8px;"><h1 id="check-title"></h1><div class="hdr-sub" id="check-sub"></div></div>
+  </div>
+  <div class="day-tabs" id="day-tabs"></div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-lbl" id="prog-lbl"></div>
+  </div>
+  <div class="alldone" id="alldone"><span style="font-size:20px">✅</span><span class="alldone-text">Produção do dia completa!</span></div>
+  <div class="task-section"><div class="task-card" id="task-list"></div></div>
+  <button class="action-btn" id="reset-btn">↺ Resetar checks do dia</button>
+  <button class="action-btn" id="change-pw-btn">🔑 Alterar senha do chef</button>
+  <button class="action-btn" id="del-rest-btn" style="color:var(--red);border-color:var(--red);">⚠ Excluir este estabelecimento</button>
+</div>
+
+<div class="overlay" id="modal-pw">
+  <div class="modal">
+    <h2>Acesso chef</h2><p id="pw-desc">Senha do modo edição.</p>
+    <input type="password" id="pw-inp" placeholder="••••••" autocomplete="off"/>
+    <div class="modal-err" id="pw-err"></div>
+    <div class="modal-btns"><button class="m-cancel" id="pw-cancel">Cancelar</button><button class="m-ok" id="pw-ok">Entrar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-chpw">
+  <div class="modal">
+    <h2>Alterar senha</h2><p id="chpw-desc">Nova senha para este estabelecimento.</p>
+    <input type="password" id="chpw-1" placeholder="Nova senha" autocomplete="off"/>
+    <input type="password" id="chpw-2" placeholder="Confirmar senha" autocomplete="off"/>
+    <div class="modal-err" id="chpw-err"></div>
+    <div class="modal-btns"><button class="m-cancel" id="chpw-cancel">Cancelar</button><button class="m-ok" id="chpw-ok">Salvar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-rest">
+  <div class="modal">
+    <h2>Novo estabelecimento</h2><p>Nome e senha do chef.</p>
+    <input type="text" id="rnew-name" placeholder="Nome (ex: Tikô, Bar X...)"/>
+    <input type="password" id="rnew-pw" placeholder="Senha do chef (mín. 3 caracteres)"/>
+    <div class="modal-err" id="rnew-err"></div>
+    <div class="modal-btns"><button class="m-cancel" id="rnew-cancel">Cancelar</button><button class="m-ok" id="rnew-ok">Criar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-sector">
+  <div class="modal">
+    <h2>Novo setor</h2><p>Ex: Cozinha, Bar, Salão, Eventos...</p>
+    <input type="text" id="sec-inp" placeholder="Nome do setor"/>
+    <div class="modal-err" id="sec-err"></div>
+    <div class="modal-btns"><button class="m-cancel" id="sec-cancel">Cancelar</button><button class="m-ok" id="sec-ok">Criar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-del">
+  <div class="modal">
+    <h2>Confirmar exclusão</h2><p id="del-desc"></p>
+    <div class="modal-err"></div>
+    <div class="modal-btns"><button class="m-cancel" id="del-cancel">Cancelar</button><button class="m-danger" id="del-ok">Excluir</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const DAY_JS={0:'Domingo',1:'Segunda',2:'Terça',3:'Quarta',4:'Quinta',5:'Sexta',6:'Sábado'};
+const KEY='opcheck_v2';
+const COLORS=['#1D9E75','#378ADD','#D85A30','#7F77DD','#D4537E','#BA7517','#639922','#5F5E5A'];
+
+const DEFAULTS=[
+  {id:'tiko',name:'Tikô',color:'#1D9E75',pw:'tiko88'},
+  {id:'krozta',name:'Krozta',color:'#378ADD',pw:'krozta88'},
+  {id:'koya88',name:'Koya88',color:'#D85A30',pw:'koya88'},
+  {id:'yug',name:'Yug',color:'#7F77DD',pw:'yug88'},
+  {id:'bagaceira',name:'Bagaceira',color:'#D4537E',pw:'bag88'},
+];
+
+function loadDB(){
+  try{ const r=localStorage.getItem(KEY); if(r) return JSON.parse(r); }catch(e){}
+  return {restaurants:DEFAULTS.map(r=>({...r,sectors:[]}))};
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){} }
+
+let DB=loadDB();
+let curRid=null,curSid=null,curDay=DAY_JS[new Date().getDay()],isChef=false;
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function $(id){ return document.getElementById(id); }
+function toast(msg){ const e=$('toast'); e.textContent=msg; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('show'),2200); }
+function openM(id){ $(id).classList.add('open'); }
+function closeM(id){ $(id).classList.remove('open'); }
+function getRest(){ return DB.restaurants.find(r=>r.id===curRid); }
+function getSector(){ return getRest()?.sectors.find(s=>s.id===curSid); }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// HOME
+function renderHome(){
+  $('home-date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const grid=$('rest-grid'); grid.innerHTML='';
+  DB.restaurants.forEach(r=>{
+    const tot=r.sectors.reduce((a,s)=>a+(s.days?.[curDay]||[]).length,0);
+    const don=r.sectors.reduce((a,s)=>a+(s.days?.[curDay]||[]).filter(t=>t.done).length,0);
+    const c=document.createElement('div'); c.className='rest-card';
+    c.innerHTML=`<div class="rest-accent" style="background:${r.color}"></div><div class="rest-name">${r.name}</div><div class="rest-meta">${r.sectors.length} setor${r.sectors.length!==1?'es':''} · ${don}/${tot} hoje</div>`;
+    c.onclick=()=>{ curRid=r.id; isChef=false; showRest(); };
+    grid.appendChild(c);
+  });
+  const add=document.createElement('button'); add.className='rest-add';
+  add.innerHTML='<span style="font-size:20px">+</span><span>Adicionar</span>';
+  add.onclick=()=>{ $('rnew-name').value=''; $('rnew-pw').value=''; $('rnew-err').textContent=''; openM('modal-rest'); setTimeout(()=>$('rnew-name').focus(),100); };
+  grid.appendChild(add);
+}
+
+// RESTAURANT
+function showRest(){
+  const r=getRest();
+  $('rest-title').textContent=r.name;
+  $('rest-sub').textContent=`${r.sectors.length} setor${r.sectors.length!==1?'es':''}`;
+  setAdmin('rest');
+  renderSectors();
+  showScreen('scr-rest');
+}
+function renderSectors(){
+  const r=getRest(); const list=$('sector-list'); list.innerHTML='';
+  if(!r.sectors.length){
+    const e=document.createElement('div'); e.className='empty';
+    e.textContent=isChef?'Nenhum setor. Adicione abaixo.':'Nenhum setor cadastrado.';
+    list.appendChild(e);
+  }
+  r.sectors.forEach(s=>{
+    const day=s.days?.[curDay]||[]; const done=day.filter(t=>t.done).length;
+    const c=document.createElement('div'); c.className='sector-card';
+    c.innerHTML=`<div><div class="sector-name">${s.name}</div><div class="sector-meta">${done}/${day.length} tarefas hoje</div></div><div style="display:flex;align-items:center;gap:4px;"><button class="sector-del">×</button><span class="sector-arrow">›</span></div>`;
+    c.querySelector('.sector-del').onclick=(e)=>{ e.stopPropagation(); if(!confirm(`Excluir "${s.name}"?`)) return; getRest().sectors=getRest().sectors.filter(x=>x.id!==s.id); save(); renderSectors(); };
+    c.onclick=(e)=>{ if(e.target.closest('.sector-del')) return; curSid=s.id; showChecklist(); };
+    list.appendChild(c);
+  });
+}
+$('back-home').onclick=()=>{ isChef=false; showScreen('scr-home'); renderHome(); };
+$('add-sector-btn').onclick=()=>{ $('sec-inp').value=''; $('sec-err').textContent=''; openM('modal-sector'); setTimeout(()=>$('sec-inp').focus(),100); };
+
+// CHECKLIST
+function showChecklist(){
+  const r=getRest(); const s=getSector();
+  $('check-title').textContent=s.name;
+  $('check-sub').textContent=r.name;
+  $('back-rest-lbl').textContent=r.name;
+  setAdmin('check');
+  renderDayTabs(); renderChecklist();
+  showScreen('scr-check');
+}
+function renderDayTabs(){
+  const s=getSector(); const tabs=$('day-tabs'); tabs.innerHTML='';
+  DAYS.forEach(day=>{
+    const tasks=s.days?.[day]||[]; const done=tasks.filter(t=>t.done).length;
+    const btn=document.createElement('button'); btn.className='day-tab'+(day===curDay?' active':'');
+    btn.innerHTML=`<span class="dn">${day.slice(0,3)}</span><span class="dc">${done}/${tasks.length}</span>`;
+    btn.onclick=()=>{ curDay=day; renderDayTabs(); renderChecklist(); };
+    tabs.appendChild(btn);
+  });
+}
+function renderChecklist(){
+  const s=getSector();
+  if(!s.days) s.days={};
+  if(!s.days[curDay]) s.days[curDay]=[];
+  const tasks=s.days[curDay];
+  const done=tasks.filter(t=>t.done).length; const total=tasks.length;
+  const pct=total?Math.round(done/total*100):0;
+  $('prog-fill').style.width=pct+'%';
+  $('prog-lbl').textContent=`${done} de ${total} tarefas — ${pct}%`;
+  $('alldone').classList.toggle('visible',total>0&&done===total);
+  const c=$('task-list'); c.innerHTML='';
+  if(!tasks.length){ c.innerHTML=`<div class="empty">${isChef?'Nenhuma tarefa. Adicione abaixo.':'Nenhuma tarefa para hoje.'}</div>`; }
+  tasks.forEach(task=>{
+    const row=document.createElement('div');
+    row.className='task-item'+(task.done?' done':'')+(isChef?'':' clickable');
+    row.innerHTML=`<div class="check-circle"><svg class="chk" width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 6.5l3 3 5-5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="task-label">${task.label}</span><button class="del-task">×</button>`;
+    if(!isChef){
+      const tog=()=>{ task.done=!task.done; save(); renderDayTabs(); renderChecklist(); if(task.done) toast('✓ '+task.label); };
+      row.onclick=(e)=>{ if(!e.target.closest('.del-task')) tog(); };
+    } else {
+      row.querySelector('.del-task').onclick=()=>{ s.days[curDay]=s.days[curDay].filter(t=>t.id!==task.id); save(); renderDayTabs(); renderChecklist(); };
+    }
+    c.appendChild(row);
+  });
+  const ar=document.createElement('div'); ar.className='add-row';
+  ar.innerHTML=`<input class="add-inp" placeholder="Adicionar tarefa..."/><button class="add-btn">+</button>`;
+  c.appendChild(ar);
+  const inp=ar.querySelector('.add-inp');
+  function doAdd(){ const v=inp.value.trim(); if(!v) return; s.days[curDay].push({id:uid(),label:v,done:false}); save(); inp.value=''; renderDayTabs(); renderChecklist(); toast('Tarefa adicionada'); }
+  ar.querySelector('.add-btn').onclick=doAdd;
+  inp.onkeydown=e=>{ if(e.key==='Enter') doAdd(); };
+}
+$('back-rest').onclick=()=>showRest();
+$('reset-btn').onclick=()=>{ if(!confirm(`Resetar checks de ${curDay}?`)) return; getSector().days[curDay].forEach(t=>t.done=false); save(); renderDayTabs(); renderChecklist(); toast('Checks resetados'); };
+$('del-rest-btn').onclick=()=>{ $('del-desc').textContent=`Apagar "${getRest().name}" e todos os dados?`; openM('modal-del'); };
+
+// ADMIN
+function setAdmin(screen){
+  const badge=$(screen+'-badge'); const btn=$(screen+'-admin-btn');
+  const scr=$(screen==='rest'?'scr-rest':'scr-check');
+  if(isChef){ scr.classList.add('admin-mode'); badge.textContent='Chef'; badge.className='role-badge chef'; btn.textContent='✓ Sair'; btn.classList.add('on'); }
+  else { scr.classList.remove('admin-mode'); badge.textContent='Equipe'; badge.className='role-badge equipe'; btn.textContent='Chef'; btn.classList.remove('on'); }
+}
+function handleAdmin(screen){
+  if(isChef){ isChef=false; setAdmin(screen); if(screen==='rest') renderSectors(); else{ renderDayTabs(); renderChecklist(); } return; }
+  $('pw-err').textContent=''; $('pw-inp').value='';
+  $('pw-desc').textContent=`Senha do chef — ${getRest().name}`;
+  openM('modal-pw'); setTimeout(()=>$('pw-inp').focus(),100);
+  function tryPw(){
+    if($('pw-inp').value===getRest().pw){ closeM('modal-pw'); isChef=true; setAdmin(screen); if(screen==='rest') renderSectors(); else{ renderDayTabs(); renderChecklist(); } toast('Modo chef ativado'); }
+    else{ $('pw-err').textContent='Senha incorreta.'; $('pw-inp').value=''; $('pw-inp').focus(); }
+  }
+  $('pw-ok').onclick=tryPw;
+  $('pw-inp').onkeydown=e=>{ if(e.key==='Enter') tryPw(); };
+}
+$('rest-admin-btn').onclick=()=>handleAdmin('rest');
+$('check-admin-btn').onclick=()=>handleAdmin('check');
+$('pw-cancel').onclick=()=>closeM('modal-pw');
+
+// CHANGE PW
+$('change-pw-btn').onclick=()=>{ $('chpw-1').value=''; $('chpw-2').value=''; $('chpw-err').textContent=''; $('chpw-desc').textContent=`Nova senha para ${getRest().name}.`; openM('modal-chpw'); setTimeout(()=>$('chpw-1').focus(),100); };
+$('chpw-cancel').onclick=()=>closeM('modal-chpw');
+$('chpw-ok').onclick=()=>{ const v1=$('chpw-1').value,v2=$('chpw-2').value; if(!v1||v1.length<3){ $('chpw-err').textContent='Mín. 3 caracteres.'; return; } if(v1!==v2){ $('chpw-err').textContent='Senhas não coincidem.'; return; } getRest().pw=v1; save(); closeM('modal-chpw'); toast('Senha alterada'); };
+
+// NEW RESTAURANT
+$('rnew-cancel').onclick=()=>closeM('modal-rest');
+$('rnew-ok').onclick=()=>{
+  const name=$('rnew-name').value.trim(); const pw=$('rnew-pw').value;
+  if(!name){ $('rnew-err').textContent='Digite um nome.'; return; }
+  if(!pw||pw.length<3){ $('rnew-err').textContent='Senha muito curta (mín. 3).'; return; }
+  const color=COLORS[DB.restaurants.length%COLORS.length];
+  DB.restaurants.push({id:uid(),name,color,pw,sectors:[]});
+  save(); closeM('modal-rest'); renderHome(); toast(name+' criado!');
+};
+$('rnew-name').onkeydown=e=>{ if(e.key==='Enter') $('rnew-pw').focus(); };
+$('rnew-pw').onkeydown=e=>{ if(e.key==='Enter') $('rnew-ok').click(); };
+
+// NEW SECTOR
+$('sec-cancel').onclick=()=>closeM('modal-sector');
+$('sec-ok').onclick=()=>{ const name=$('sec-inp').value.trim(); if(!name){ $('sec-err').textContent='Digite um nome.'; return; } getRest().sectors.push({id:uid(),name,days:{}}); save(); closeM('modal-sector'); renderSectors(); toast('Setor "'+name+'" criado'); };
+$('sec-inp').onkeydown=e=>{ if(e.key==='Enter') $('sec-ok').click(); };
+
+// DELETE
+$('del-cancel').onclick=()=>closeM('modal-del');
+$('del-ok').onclick=()=>{ const name=getRest().name; DB.restaurants=DB.restaurants.filter(r=>r.id!==curRid); save(); closeM('modal-del'); isChef=false; showScreen('scr-home'); renderHome(); toast(name+' excluído'); };
+
+renderHome();
+</script>
+</body>
+</html>
